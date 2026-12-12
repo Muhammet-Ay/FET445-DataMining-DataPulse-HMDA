@@ -1,7 +1,8 @@
-pandas>=2.0
-numpy
-pyarrow
-requests
-scikit-learn
-matplotlib
-jupyter
+pandas==3.1.2
+numpy==2.5.5
+pyarrow==26.0.1
+requests==2.34.2
+scikit-learn==1.9.1
+scipy==1.18.1
+matplotlib==3.11.2
+jupyter==1.1.1
