@@ -33,12 +33,14 @@ DROP = [
     "derived_dwelling_category",              # construction_method + total_units'in birleşimi
     "aus-2", "aus-3", "aus-4", "aus-5",       # %94-99 boş
     "multifamily_affordable_units",           # %97 NA
+    "prepayment_penalty_term",                # %99,7 boş, AUC ≈ 0,50 (Notebook 3 kararı)
+    "intro_rate_period",                      # has_intro_rate göstergesine dönüştürüldü
 ]
 
 # Aday sayısal girdiler
 NUMERIC = [
-    "loan_amount", "loan_to_value_ratio", "loan_term", "prepayment_penalty_term",
-    "intro_rate_period", "property_value", "income",
+    "loan_amount", "loan_to_value_ratio", "loan_term",
+    "property_value", "income",
     "tract_population", "ffiec_msa_md_median_family_income",
     "tract_to_msa_income_percentage", "tract_owner_occupied_units",
     "tract_one_to_four_family_homes", "tract_median_age_of_housing_units",
@@ -81,7 +83,14 @@ CLS_EXCLUDE = [
     "aus-1",       # kod 6 = "uygulanamaz" (%28, ret %47): karar süreci bilgisi; ablasyonda denenecek
 ]
 # Ablasyon (ile/olmadan karşılaştırma) yapılacak sütunlar
-ABLATION = ["aus-1"] + PROXY
+ABLATION = ["aus-1", "applicant_credit_score_type"] + PROXY
 
 # Eksiklik göstergesi EKLENMEDEN medyanla doldurulacak sütunlar (eksiklik sızıntısı riski)
 IMPUTE_NO_INDICATOR = ["loan_to_value_ratio", "property_value", "debt_to_income_ratio"]
+
+# --- Notebook 4 kararları (09.12.2026) ---
+# Türetilmiş ikili göstergeler (src/preprocess.py: add_features)
+DERIVED = [
+    "has_coapplicant",   # co-applicant_credit_score_type != "10" (10 = eş başvuran yok)
+    "has_intro_rate",    # intro_rate_period dolu = değişken faizli (ARM)
+]
