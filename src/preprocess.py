@@ -54,11 +54,12 @@ def _clip_ltv(X):
 
 
 # ---------------------------------------------------------------- sütun listeleri
-def feature_lists(task: str, use_proxy: bool = True, extra_drop=()) -> dict:
+def feature_lists(task: str, use_proxy: bool = False, extra_drop=()) -> dict:
     """Göreve göre girdi sütunlarını gruplar halinde döndürür.
 
     task: "cls" (ret sınıflandırması) veya "reg" (faiz regresyonu)
-    use_proxy: tract_minority_population_percent girsin mi (ablasyon için)
+    use_proxy: tract_minority_population_percent girsin mi. Varsayılan False
+               (12.12 kararı: vekil ana modele girmez, yalnız ablasyonda True)
     extra_drop: ablasyonda çıkarılacak ek sütunlar (ör. ["applicant_credit_score_type"])
     """
     if task not in ("cls", "reg"):
@@ -84,10 +85,14 @@ def all_features(groups: dict) -> list:
 
 
 # ---------------------------------------------------------------- ColumnTransformer
-def build_preprocessor(task: str, use_proxy: bool = True, extra_drop=()) -> ColumnTransformer:
+def build_preprocessor(task: str, use_proxy: bool = False, extra_drop=(),
+                       dense: bool = False) -> ColumnTransformer:
     """Göreve göre ön işleme adımı. Bir Pipeline'ın ilk adımı olarak kullanılır:
 
         Pipeline([("pre", build_preprocessor("cls")), ("clf", LogisticRegression(...))])
+
+    dense=True: çıktı her zaman yoğun (numpy) dizi olur. Seyrek girdi kabul etmeyen
+    modeller (HistGradientBoosting, GaussianNB) için gerekir.
     """
     g = feature_lists(task, use_proxy, extra_drop)
     median = lambda: SimpleImputer(strategy="median")          # add_indicator=False (varsayılan)
@@ -112,12 +117,13 @@ def build_preprocessor(task: str, use_proxy: bool = True, extra_drop=()) -> Colu
                                  handle_unknown="infrequent_if_exist"))]), g["cat"]),
     ]
     transformers = [t for t in transformers if t[2]]   # boş grupları atla
-    return ColumnTransformer(transformers, remainder="drop", sparse_threshold=0.3)
+    return ColumnTransformer(transformers, remainder="drop",
+                             sparse_threshold=0.0 if dense else 0.3)
 
 
 # ---------------------------------------------------------------- veri seçimi
 def get_xy(df: pd.DataFrame, task: str, split: str = "train",
-           use_proxy: bool = True, extra_drop=()):
+           use_proxy: bool = False, extra_drop=()):
     """Notebook 2'nin temiz verisinden X, y döndürür.
 
     split: "train" (CV ve ayar için) veya "test" (YALNIZ Notebook 6'da, bir kez)

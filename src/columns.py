@@ -13,6 +13,10 @@ LEAK = [
     "total_loan_costs", "total_points_and_fees", "origination_charges",
     "discount_points", "lender_credits", "purchaser_type",
     "denial_reason-1", "denial_reason-2", "denial_reason-3", "denial_reason-4",
+    # 12.12.2026 (Notebook 4): başvuru anında bilinmeyen / sonucu ele veren alanlar
+    "initially_payable_to_institution",   # 3 = "uygulanamaz": yalnız kullandırılmayan kredilerde
+    "preapproval",                        # 1 = ön onay talebi: train'de hiç ret yok
+                                          # (ön onaylı retler action_taken=7, kapsam dışı)
 ]
 
 # Korunan özellikler: model girdisi olmaz, yalnız adalet analizinde kullanılır
@@ -58,12 +62,12 @@ CATEGORICAL = [
     "loan_type", "loan_purpose", "lien_status", "construction_method", "occupancy_type",
     "manufactured_home_secured_property_type", "manufactured_home_land_property_interest",
     "applicant_credit_score_type", "co-applicant_credit_score_type",
-    "submission_of_application", "initially_payable_to_institution", "aus-1",
+    "submission_of_application", "aus-1",
 ]
 
 # İkili (1 = evet, 2 = hayır, 1111 = Exempt)
 BINARY = [
-    "preapproval", "negative_amortization", "interest_only_payment",
+    "negative_amortization", "interest_only_payment",
     "balloon_payment", "other_nonamortizing_features",
 ]
 
