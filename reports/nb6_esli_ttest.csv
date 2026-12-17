@@ -1,0 +1,5 @@
+Karşılaştırma,ölçüt,ort. fark,kat farkları,t,p,"anlamlı (α=0,05)"
+"Ret: HGB − RF (Muhammet, L1)",PR-AUC,0.0135,[0.0123 0.0152 0.0138 0.0112 0.0149],11.72,0.0003,evet
+Ret: HGB − Bagging (Ram),PR-AUC,0.0111,[0.0122 0.0114 0.0098 0.0109 0.0113],19.22,0.0,evet
+Ret: RF (L1) − Bagging,PR-AUC,-0.0024,[-0.0002 -0.0038 -0.004  -0.0003 -0.0036],-1.8,0.1467,hayır
+Faiz: RF − HGB (Ram),MAE,-0.0009,[-0.0005 -0.0012 -0.0002 -0.001  -0.0016],-2.34,0.0795,hayır

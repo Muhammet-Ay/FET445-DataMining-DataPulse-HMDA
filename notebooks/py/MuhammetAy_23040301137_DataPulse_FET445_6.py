@@ -243,5 +243,41 @@ display(ABL_T)
 # 4. **Genelleme sınırı:** Görülmemiş bankalarda PR-AUC 0,725'e düşüyor. Model banka alışkanlıklarına dayanıyor (`lei` ablasyonu: −0,030).
 # 5. **Hata kaynağı:** Model DTI %36–49 bandındaki sınırda başvurularda zorlanıyor. HMDA'da kredi puanının kendisi ve ret nedenleri (bunlar sızıntı olurdu) yok; bu da üst sınırı belirliyor.
 
+# %% [markdown]
+# ## 8b. Eşli karşılaştırma: farklar anlamlı mı?
+# 
+# Tablodaki farklar küçük olabilir, bu yüzden "HGB gerçekten daha mı iyi, yoksa şans mı?" sorusunu test ediyoruz. Tüm modeller aynı 5 katta değerlendirildiği için kat başına farkları eşleştirebiliriz. Katlar aynı eğitim verisini paylaştığından sıradan t-testi fazla iyimser olur. Bu yüzden Nadeau–Bengio düzeltmesini kullanıyoruz: varyans (1/k + n_test/n_train) ile çarpılıyor (5 katta 1/5 + 1/4). Serbestlik derecesi k−1 = 4, eşik α = 0,05.
+
+# %%
+from scipy import stats
+def folds(rows, model, subset, metric):
+    return np.array(next(r for r in rows if r["model"] == model and r["subset"] == subset)[f"{metric}_folds"])
+def corrected_ttest(a, b, test_train_ratio=1/4):
+    d = a - b; k = len(d)
+    t = d.mean() / np.sqrt((1 / k + test_train_ratio) * d.var(ddof=1))
+    return d.mean(), t, 2 * stats.t.sf(abs(t), k - 1)
+TUM = "Tüm öznitelikler"
+P = "PR-AUC"
+hgb = folds(NB4, "HistGradientBoosting", TUM, P)
+rf_m = folds(NB4, "Rastgele orman", "L1 seçimi", P)
+bag = folds(NB5C, "Bagging (karar ağacı)", TUM, P)
+rf_r = folds(NB5R, "Rastgele orman", TUM, "MAE")
+hgb_r = folds(NB5R, "HistGradientBoosting", TUM, "MAE")
+pairs = [("Ret: HGB − RF (Muhammet, L1)", hgb, rf_m, P),
+         ("Ret: HGB − Bagging (Ram)", hgb, bag, P),
+         ("Ret: RF (L1) − Bagging", rf_m, bag, P),
+         ("Faiz: RF − HGB (Ram)", rf_r, hgb_r, "MAE")]
+rows = []
+for name, a, b, m in pairs:
+    diff, t, p = corrected_ttest(a, b)
+    rows.append({"Karşılaştırma": name, "ölçüt": m, "ort. fark": round(diff, 4),
+                 "kat farkları": np.round(a - b, 4), "t": round(t, 2), "p": round(p, 4),
+                 "anlamlı (α=0,05)": "evet" if p < 0.05 else "hayır"})
+TT = pd.DataFrame(rows); display(TT)
+TT.to_csv(ROOT / "reports" / "nb6_esli_ttest.csv", index=False)
+
+# %% [markdown]
+# **Bulgu — eşli karşılaştırma.** HGB hem Muhammet'in rastgele ormanından (+0,0135, t = 11,7, p = 0,0003) hem Ram'in Bagging'inden (+0,0111, t = 19,2, p < 0,0001) anlamlı olarak daha iyi. Üstelik beş katın beşinde de önde. Rastgele orman ile Bagging arasındaki fark (−0,0024, p = 0,15) anlamlı değil, yani iki üyenin ikinci en iyi modelleri istatistiksel olarak eşdeğer. Faizde rastgele ormanın MAE avantajı (−0,0009, p = 0,08) anlamlı değil. HGB aynı doğrulukta 16 kat daha hızlı olduğu için pratikte o da tercih edilebilir. Not: 5 katla testin gücü düşük, "anlamlı değil" sonucu "kesin eşit" demek değil.
+
 # %%
 
