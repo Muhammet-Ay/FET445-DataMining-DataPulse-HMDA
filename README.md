@@ -9,6 +9,11 @@ Veri: ABD HMDA (Home Mortgage Disclosure Act) 2024, Georgia eyaleti, 328.869 ba�
 | Sınıflandırma | `denied` (ret, %23,7) | PR-AUC | HistGradientBoosting | 0,829 ± 0,003 | 0,831 |
 | Regresyon | `interest_rate` (kullandırılan 1. derece ipotekler) | MAE | Rastgele orman | 0,435 ± 0,002 | 0,432 |
 
+## Video sunumu
+
+- YouTube (liste dışı): **YOUTUBE_LINKI_BURAYA**
+- Depodaki kopya: [`video/DataPulse_HMDA_Video.mp4`](video/DataPulse_HMDA_Video.mp4) (GitHub'da açılıp "View raw" ile indirilebilir)
+
 ## Notebook'lar (`notebooks/`)
 
 | # | Konu | Yazan |
