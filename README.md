@@ -11,7 +11,7 @@ Veri: ABD HMDA (Home Mortgage Disclosure Act) 2024, Georgia eyaleti, 328.869 ba�
 
 ## Video sunumu
 
-- YouTube (liste dışı): **YOUTUBE_LINKI_BURAYA**
+- YouTube (liste dışı): https://youtu.be/uR9KitJyitk
 - Depodaki kopya: [`video/MuhammetAy_23040301137_DataPulse_FET445_Presentation.mp4`](video/MuhammetAy_23040301137_DataPulse_FET445_Presentation.mp4) (GitHub'da açılıp "View raw" ile indirilebilir)
 - PowerPoint sunumu: [`video/MuhammetAy_23040301137_DataPulse_FET445_Presentation.pptx`](video/MuhammetAy_23040301137_DataPulse_FET445_Presentation.pptx)
 
